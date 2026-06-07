@@ -1,0 +1,42 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+############################################
+# 1. URL CANÔNICA (HTTPS + SEM WWW)
+############################################
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\.impulsionardigital\.com$ [NC]
+RewriteRule ^(.*)$ https://impulsionardigital.com/$1 [L,R=301]
+
+############################################
+# 2. SEGURANÇA BÁSICA
+############################################
+Options -Indexes
+
+############################################
+# 3. MIME TYPES ESSENCIAIS
+############################################
+AddType application/javascript .js
+AddType application/json .json
+
+############################################
+# 4. API (CASO USE PHP)
+############################################
+RewriteCond %{REQUEST_URI} ^/api/ [NC]
+RewriteRule ^api/(.*)$ api/index.php?route=$1 [QSA,L]
+
+############################################
+# 5. ARQUIVOS E PASTAS REAIS
+############################################
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+############################################
+# 6. SPA FALLBACK (REACT / VITE)
+############################################
+RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|svg|webp|ico|json|woff|woff2|ttf|map)$ [NC]
+RewriteRule ^ index.html [L]
+
+</IfModule>
